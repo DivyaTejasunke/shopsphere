@@ -1,0 +1,114 @@
+{% extends "dashboard/_dashboard_base.html" %}
+{% block title %}{% if is_edit %}Edit {{ product.name }}{% else %}Add Product{% endif %} — Dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="h4 mb-0">{% if is_edit %}Edit Product{% else %}Add New Product{% endif %}</h2>
+    <a href="{% url 'dashboard:product_list' %}" class="btn btn-outline-ink"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="needs-validation show-loading-on-submit" novalidate>
+    {% csrf_token %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="filter-panel mb-4">
+                <h6 class="mb-3">Product Details</h6>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Product Name</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Category</label>
+                        {{ form.category }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Brand</label>
+                        {{ form.brand }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Short Description</label>
+                        {{ form.short_description }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Full Description</label>
+                        {{ form.description }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-panel mb-4">
+                <h6 class="mb-3">Pricing & Inventory</h6>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Regular Price ($)</label>
+                        {{ form.price }}
+                        {% if form.price.errors %}<div class="text-danger small mt-1">{{ form.price.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Sale Price ($) <span class="text-muted">(optional)</span></label>
+                        {{ form.discount_price }}
+                        {% if form.discount_price.errors %}<div class="text-danger small mt-1">{{ form.discount_price.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Stock Quantity</label>
+                        {{ form.stock_quantity }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="filter-panel mb-4">
+                <h6 class="mb-3">Visibility</h6>
+                <div class="form-check mb-2">
+                    {{ form.is_active }}
+                    <label class="form-check-label" for="{{ form.is_active.id_for_label }}">Active (visible in store)</label>
+                </div>
+                <div class="form-check">
+                    {{ form.is_featured }}
+                    <label class="form-check-label" for="{{ form.is_featured.id_for_label }}">Featured on homepage</label>
+                </div>
+            </div>
+
+            <div class="filter-panel mb-4">
+                <h6 class="mb-3">Add Image</h6>
+                <div class="mb-2">
+                    <label class="form-label">Image file</label>
+                    {{ image_form.image }}
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Alt text</label>
+                    {{ image_form.alt_text }}
+                </div>
+                <div class="form-check">
+                    {{ image_form.is_primary }}
+                    <label class="form-check-label" for="{{ image_form.is_primary.id_for_label }}">Set as primary image</label>
+                </div>
+            </div>
+
+            {% if is_edit and product.images.all %}
+            <div class="filter-panel">
+                <h6 class="mb-3">Current Images</h6>
+                {% for img in product.images.all %}
+                    <div class="d-flex gap-2 align-items-center mb-2">
+                        <img src="{{ img.image.url }}" alt="{{ img.alt_text }}" style="width:50px;height:50px;object-fit:cover;border-radius:6px;">
+                        <span class="small flex-grow-1">{{ img.alt_text|default:"(no alt)" }}</span>
+                        <form action="{% url 'dashboard:product_image_delete' img.pk %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this image?')"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="mt-3 d-flex gap-2">
+        <button type="submit" class="btn btn-accent btn-lg">{% if is_edit %}Save Changes{% else %}Create Product{% endif %}</button>
+        <a href="{% url 'dashboard:product_list' %}" class="btn btn-outline-ink btn-lg">Cancel</a>
+    </div>
+</form>
+{% endblock %}

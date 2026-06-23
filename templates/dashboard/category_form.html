@@ -1,0 +1,40 @@
+{% extends "dashboard/_dashboard_base.html" %}
+{% block title %}{% if is_edit %}Edit Category{% else %}Add Category{% endif %} — Dashboard{% endblock %}
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="h4 mb-0">{% if is_edit %}Edit Category{% else %}Add Category{% endif %}</h2>
+    <a href="{% url 'dashboard:category_list' %}" class="btn btn-outline-ink"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+<div class="col-lg-7">
+    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+        {% csrf_token %}
+        <div class="filter-panel">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">Category Name</label>
+                    {{ form.name }}
+                    {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Description</label>
+                    {{ form.description }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Image (optional)</label>
+                    {{ form.image }}
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        {{ form.is_active }}
+                        <label class="form-check-label" for="{{ form.is_active.id_for_label }}">Active</label>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3 d-flex gap-2">
+                <button type="submit" class="btn btn-accent">{% if is_edit %}Save Changes{% else %}Create Category{% endif %}</button>
+                <a href="{% url 'dashboard:category_list' %}" class="btn btn-outline-ink">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

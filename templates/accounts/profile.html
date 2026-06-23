@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}My Profile — ShopSphere{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="h3 mb-4"><i class="bi bi-person-circle me-2"></i>My Profile</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <form method="post" enctype="multipart/form-data" class="needs-validation show-loading-on-submit" novalidate>
+                {% csrf_token %}
+                <div class="filter-panel mb-4">
+                    <h6 class="mb-3">Account Details</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name</label>
+                            {{ user_form.first_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name</label>
+                            {{ user_form.last_name }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Email</label>
+                            {{ user_form.email }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            {{ profile_form.phone_number }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date of Birth</label>
+                            {{ profile_form.date_of_birth }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Avatar</label>
+                            {{ profile_form.avatar }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-panel mb-4">
+                    <h6 class="mb-3">Default Shipping Address</h6>
+                    <p class="text-muted small">This will pre-fill your checkout form for faster ordering.</p>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Address Line 1</label>
+                            {{ profile_form.address_line1 }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address Line 2</label>
+                            {{ profile_form.address_line2 }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">City</label>
+                            {{ profile_form.city }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">State</label>
+                            {{ profile_form.state }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Postal Code</label>
+                            {{ profile_form.postal_code }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Country</label>
+                            {{ profile_form.country }}
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-accent btn-lg">Save Changes</button>
+                <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-ink btn-lg">Change Password</a>
+            </form>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="filter-panel mb-4 text-center">
+                {% if user.profile.avatar %}
+                    <img src="{{ user.profile.avatar.url }}" class="rounded-circle mb-3" style="width:90px;height:90px;object-fit:cover;" alt="{{ user.username }}">
+                {% else %}
+                    <i class="bi bi-person-circle mb-3" style="font-size:5rem;color:var(--border);"></i>
+                {% endif %}
+                <h6 class="mb-0">{{ user.get_full_name|default:user.username }}</h6>
+                <p class="text-muted small">{{ user.email }}</p>
+                <p class="small text-muted mb-0">Member since {{ user.date_joined|date:"M Y" }}</p>
+                {% if user.is_staff %}<span class="badge bg-dark mt-2">Admin</span>{% else %}<span class="badge bg-secondary mt-2">Customer</span>{% endif %}
+            </div>
+
+            <div class="filter-panel mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">Recent Orders</h6>
+                    <a href="{% url 'orders:order_history' %}" class="small">View all</a>
+                </div>
+                <hr>
+                {% for order in recent_orders %}
+                    <div class="d-flex justify-content-between small mb-2">
+                        <a href="{% url 'orders:order_detail' order.order_number %}" class="text-decoration-none">{{ order.order_number }}</a>
+                        <span class="order-status-badge {{ order.status }}">{{ order.get_status_display }}</span>
+                    </div>
+                {% empty %}
+                    <p class="text-muted small mb-0">No orders yet.</p>
+                {% endfor %}
+            </div>
+
+            <div class="filter-panel">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">Wishlist</h6>
+                    <a href="{% url 'wishlist:wishlist_detail' %}" class="small">View all</a>
+                </div>
+                <hr>
+                <p class="mb-0">{{ wishlist_count }} item{{ wishlist_count|pluralize }} saved</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

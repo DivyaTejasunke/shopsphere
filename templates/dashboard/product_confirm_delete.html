@@ -1,0 +1,15 @@
+{% extends "dashboard/_dashboard_base.html" %}
+{% block title %}Delete Product — Dashboard{% endblock %}
+{% block dashboard_content %}
+<div class="col-lg-6">
+    <h2 class="h4 mb-4">Delete Product</h2>
+    <div class="filter-panel">
+        <p>Are you sure you want to delete <strong>{{ product.name }}</strong>? This cannot be undone.</p>
+        <form method="post" class="d-flex gap-2">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, delete</button>
+            <a href="{% url 'dashboard:product_list' %}" class="btn btn-outline-ink">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

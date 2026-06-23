@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}ShopSphere — Quality products, honest prices{% endblock %}
+
+{% block content %}
+<section class="hero py-5">
+    <div class="container py-4 py-lg-5">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <span class="hero-eyebrow">New season, new finds</span>
+                <h1 class="mt-2 mb-3">Shop smarter with <span class="accent-word">ShopSphere</span></h1>
+                <p class="lead mb-4">Thousands of products across electronics, fashion, home and more — handpicked, fairly priced, and shipped fast. Free shipping on orders over $75.</p>
+                <div class="d-flex gap-3 mb-4">
+                    <a href="{% url 'products:product_list' %}" class="btn btn-accent btn-lg px-4">Shop Now <i class="bi bi-arrow-right ms-1"></i></a>
+                    <a href="{% url 'products:product_list' %}?sort=newest" class="btn btn-outline-light btn-lg px-4">New Arrivals</a>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for cat in categories %}
+                        <a href="{{ cat.get_absolute_url }}" class="category-chip">{{ cat.name }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <i class="bi bi-bag-heart-fill" style="font-size: 14rem; color: rgba(255,107,53,.25);"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5">
+
+    {% if featured_products %}
+    <section class="mb-5">
+        <div class="section-heading">
+            <div>
+                <span class="section-tag">Handpicked</span>
+                <h2>Featured Products</h2>
+            </div>
+            <a href="{% url 'products:product_list' %}" class="view-all">View all <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for product in featured_products %}
+                <div class="col-6 col-md-4 col-lg-3">
+                    {% include "includes/product_card.html" %}
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if new_arrivals %}
+    <section class="mb-5">
+        <div class="section-heading">
+            <div>
+                <span class="section-tag">Just landed</span>
+                <h2>New Arrivals</h2>
+            </div>
+            <a href="{% url 'products:product_list' %}?sort=newest" class="view-all">View all <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for product in new_arrivals %}
+                <div class="col-6 col-md-4 col-lg-3">
+                    {% include "includes/product_card.html" %}
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if best_sellers %}
+    <section class="mb-5">
+        <div class="section-heading">
+            <div>
+                <span class="section-tag">Crowd favorites</span>
+                <h2>Best Sellers</h2>
+            </div>
+            <a href="{% url 'products:product_list' %}?sort=popularity" class="view-all">View all <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for product in best_sellers %}
+                <div class="col-6 col-md-4 col-lg-3">
+                    {% include "includes/product_card.html" %}
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if not featured_products and not new_arrivals %}
+        <div class="empty-state">
+            <i class="bi bi-shop"></i>
+            <h3 class="mt-3">No products yet</h3>
+            <p class="text-muted">Run the sample data script or add products from the dashboard to populate your store.</p>
+        </div>
+    {% endif %}
+</div>
+
+<section class="py-5" style="background: var(--paper); border-top: 1px solid var(--border);">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-3 col-6">
+                <i class="bi bi-truck fs-1" style="color: var(--accent);"></i>
+                <h6 class="mt-2 mb-0">Free Shipping</h6>
+                <small class="text-muted">On orders over $75</small>
+            </div>
+            <div class="col-md-3 col-6">
+                <i class="bi bi-arrow-repeat fs-1" style="color: var(--accent);"></i>
+                <h6 class="mt-2 mb-0">Easy Returns</h6>
+                <small class="text-muted">30-day return window</small>
+            </div>
+            <div class="col-md-3 col-6">
+                <i class="bi bi-shield-check fs-1" style="color: var(--accent);"></i>
+                <h6 class="mt-2 mb-0">Secure Checkout</h6>
+                <small class="text-muted">Encrypted & protected</small>
+            </div>
+            <div class="col-md-3 col-6">
+                <i class="bi bi-headset fs-1" style="color: var(--accent);"></i>
+                <h6 class="mt-2 mb-0">24/7 Support</h6>
+                <small class="text-muted">We're here to help</small>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

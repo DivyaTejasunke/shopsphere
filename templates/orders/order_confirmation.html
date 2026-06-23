@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Order Confirmed — ShopSphere{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <i class="bi bi-check-circle-fill" style="font-size:4rem;color:var(--success);"></i>
+        <h1 class="h3 mt-3">Thank you! Your order is confirmed.</h1>
+        <p class="text-muted">Order number <strong>{{ order.order_number }}</strong> &middot; A confirmation has been recorded on your account.</p>
+        <div class="d-flex justify-content-center gap-3 mt-3">
+            <a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn-accent">View Order Details</a>
+            <a href="{% url 'products:product_list' %}" class="btn btn-outline-ink">Continue Shopping</a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="filter-panel">
+                <h6 class="mb-3">Order Summary</h6>
+                {% for item in order.items.all %}
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted">{{ item.product_name }} &times;{{ item.quantity }}</span>
+                        <span class="fw-semibold">${{ item.line_total|floatformat:2|intcomma }}</span>
+                    </div>
+                {% endfor %}
+                <hr>
+                <div class="row-line"><span>Subtotal</span><span>${{ order.subtotal|floatformat:2|intcomma }}</span></div>
+                <div class="row-line"><span>Tax</span><span>${{ order.tax|floatformat:2|intcomma }}</span></div>
+                <div class="row-line"><span>Shipping</span><span>${{ order.shipping_cost|floatformat:2|intcomma }}</span></div>
+                <div class="row-line total"><span>Total</span><span>${{ order.total|floatformat:2|intcomma }}</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

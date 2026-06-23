@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}About Us — ShopSphere{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <span class="section-tag">Our story</span>
+            <h1 class="mt-2 mb-4">Built for people who love shopping done right</h1>
+
+            <p class="lead text-muted">ShopSphere started with a simple idea: shopping online should feel as good as finding something you love in a great store. Clear prices, real products, and service that doesn't disappear after checkout.</p>
+
+            <p>We hand-pick every product in our catalog and work directly with brands to ensure quality. No dark patterns, no fake reviews, no bait-and-switch pricing. Just good products at honest prices.</p>
+
+            <div class="row g-4 my-4">
+                <div class="col-md-4 text-center">
+                    <i class="bi bi-bag-check fs-1" style="color:var(--accent);"></i>
+                    <h5 class="mt-2">10,000+</h5>
+                    <p class="text-muted small">Products curated</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <i class="bi bi-people fs-1" style="color:var(--accent);"></i>
+                    <h5 class="mt-2">50,000+</h5>
+                    <p class="text-muted small">Happy customers</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <i class="bi bi-globe2 fs-1" style="color:var(--accent);"></i>
+                    <h5 class="mt-2">30+</h5>
+                    <p class="text-muted small">Countries served</p>
+                </div>
+            </div>
+
+            <h4 class="mt-4 mb-3">Our values</h4>
+            <ul class="list-unstyled">
+                <li class="d-flex gap-3 mb-3"><i class="bi bi-check-circle-fill text-success mt-1 flex-shrink-0"></i><div><strong>Honest pricing</strong> — What you see is what you pay. No surprise fees at checkout.</div></li>
+                <li class="d-flex gap-3 mb-3"><i class="bi bi-check-circle-fill text-success mt-1 flex-shrink-0"></i><div><strong>Quality first</strong> — Every product is reviewed before it goes live in our catalog.</div></li>
+                <li class="d-flex gap-3 mb-3"><i class="bi bi-check-circle-fill text-success mt-1 flex-shrink-0"></i><div><strong>Real support</strong> — Real humans answer your questions, not bots quoting policy.</div></li>
+                <li class="d-flex gap-3"><i class="bi bi-check-circle-fill text-success mt-1 flex-shrink-0"></i><div><strong>Your data stays yours</strong> — We don't sell it, share it with advertisers, or use it to manipulate you.</div></li>
+            </ul>
+
+            <div class="text-center mt-5">
+                <a href="{% url 'products:product_list' %}" class="btn btn-accent btn-lg me-2">Shop Now</a>
+                <a href="{% url 'pages:contact' %}" class="btn btn-outline-ink btn-lg">Get in Touch</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

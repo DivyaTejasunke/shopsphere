@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Checkout — ShopSphere{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="h3 mb-4">Checkout</h1>
+
+    <form method="post" class="needs-validation show-loading-on-submit" novalidate>
+        {% csrf_token %}
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="filter-panel mb-4">
+                    <h5 class="mb-3"><span class="checkout-step-badge me-2">1</span>Shipping Information</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name</label>
+                            {{ form.full_name }}
+                            <div class="invalid-feedback">Please enter your full name.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            {{ form.phone_number }}
+                            <div class="invalid-feedback">Please enter a phone number.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address Line 1</label>
+                            {{ form.address_line1 }}
+                            <div class="invalid-feedback">Please enter your street address.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address Line 2 (optional)</label>
+                            {{ form.address_line2 }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">City</label>
+                            {{ form.city }}
+                            <div class="invalid-feedback">Please enter your city.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">State / Province</label>
+                            {{ form.state }}
+                            <div class="invalid-feedback">Please enter your state.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Postal Code</label>
+                            {{ form.postal_code }}
+                            <div class="invalid-feedback">Please enter your postal code.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Country</label>
+                            {{ form.country }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-panel mb-4">
+                    <h5 class="mb-3"><span class="checkout-step-badge me-2">2</span>Payment Method</h5>
+                    {% for choice in form.payment_method %}
+                        <div class="form-check mb-2">
+                            {{ choice.tag }}
+                            <label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                        </div>
+                    {% endfor %}
+                    <p class="text-muted small mt-2 mb-0"><i class="bi bi-info-circle me-1"></i>This is a demo store — no real payment will be processed.</p>
+                </div>
+
+                <div class="filter-panel">
+                    <h5 class="mb-3"><span class="checkout-step-badge me-2">3</span>Delivery Notes (optional)</h5>
+                    {{ form.customer_note }}
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="order-summary-card">
+                    <h5 class="mb-3">Order Summary</h5>
+                    {% for line in cart %}
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="text-muted">{{ line.product.name|truncatechars:28 }} &times;{{ line.quantity }}</span>
+                            <span class="fw-semibold">${{ line.line_total|floatformat:2|intcomma }}</span>
+                        </div>
+                    {% endfor %}
+                    <hr>
+                    <div class="row-line"><span>Subtotal</span><span>${{ cart.subtotal|floatformat:2|intcomma }}</span></div>
+                    <div class="row-line"><span>Tax</span><span>${{ cart.tax|floatformat:2|intcomma }}</span></div>
+                    <div class="row-line"><span>Shipping</span><span>{% if cart.shipping_cost == 0 %}Free{% else %}${{ cart.shipping_cost|floatformat:2|intcomma }}{% endif %}</span></div>
+                    <div class="row-line total"><span>Total</span><span>${{ cart.total|floatformat:2|intcomma }}</span></div>
+
+                    <button type="submit" class="btn btn-accent w-100 mt-3 btn-lg">
+                        <i class="bi bi-lock-fill me-1"></i> Place Order
+                    </button>
+                    <a href="{% url 'cart:cart_detail' %}" class="btn btn-link w-100 text-muted">Back to cart</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

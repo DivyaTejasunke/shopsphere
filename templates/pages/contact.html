@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — ShopSphere{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row g-5 justify-content-center">
+        <div class="col-lg-7">
+            <span class="section-tag">Get in touch</span>
+            <h1 class="mt-2 mb-2">We'd love to hear from you</h1>
+            <p class="text-muted mb-4">Have a question, a problem with an order, or just want to say hello? Fill in the form and we'll get back to you within one business day.</p>
+
+            <form method="post" class="needs-validation filter-panel show-loading-on-submit" novalidate>
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Your Name</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors|striptags }}</div>{% endif %}
+                        <div class="invalid-feedback">Please enter your name.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email Address</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|striptags }}</div>{% endif %}
+                        <div class="invalid-feedback">Please enter a valid email.</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Subject</label>
+                        {{ form.subject }}
+                        {% if form.subject.errors %}<div class="text-danger small mt-1">{{ form.subject.errors|striptags }}</div>{% endif %}
+                        <div class="invalid-feedback">Please enter a subject.</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Message</label>
+                        {{ form.message }}
+                        {% if form.message.errors %}<div class="text-danger small mt-1">{{ form.message.errors|striptags }}</div>{% endif %}
+                        <div class="invalid-feedback">Please enter your message.</div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-accent btn-lg mt-3">Send Message</button>
+            </form>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="filter-panel mb-3">
+                <h6><i class="bi bi-clock me-2"></i>Response time</h6>
+                <p class="text-muted small mb-0">We respond within one business day, usually faster.</p>
+            </div>
+            <div class="filter-panel mb-3">
+                <h6><i class="bi bi-envelope me-2"></i>Email</h6>
+                <p class="text-muted small mb-0">support@shopsphere.example</p>
+            </div>
+            <div class="filter-panel">
+                <h6><i class="bi bi-question-circle me-2"></i>Helpful links</h6>
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-1"><a href="{% url 'pages:faq' %}">Frequently Asked Questions</a></li>
+                    <li class="mb-1"><a href="{% url 'orders:order_history' %}">Track my order</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

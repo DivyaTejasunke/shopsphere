@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}FAQ — ShopSphere{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <span class="section-tag">Help center</span>
+            <h1 class="mt-2 mb-2">Frequently asked questions</h1>
+            <p class="text-muted mb-5">Can't find what you're looking for? <a href="{% url 'pages:contact' %}">Contact us</a> and we'll be happy to help.</p>
+
+            <div class="accordion faq-accordion" id="faqAccordion">
+                {% for item in faq_items %}
+                    <div class="accordion-item border mb-2 rounded" style="border-radius: var(--radius-sm) !important; overflow:hidden;">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button {% if not forloop.first %}collapsed{% endif %} fw-semibold"
+                                    type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#faq{{ forloop.counter }}"
+                                    aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">
+                                {{ item.question }}
+                            </button>
+                        </h2>
+                        <div id="faq{{ forloop.counter }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">{{ item.answer }}</div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">No FAQ entries yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

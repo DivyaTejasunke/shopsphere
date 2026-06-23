@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ product.name }} — ShopSphere{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'pages:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+        <!-- Gallery -->
+        <div class="col-lg-6">
+            <div class="product-gallery-main mb-3">
+                {% with main_img=product.primary_image %}
+                    {% if main_img %}
+                        <img id="productMainImage" src="{{ main_img.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="d-flex align-items-center justify-content-center h-100">
+                            <i class="bi bi-image text-muted" style="font-size:4rem;"></i>
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            </div>
+            {% if product.images.count > 1 %}
+            <div class="d-flex gap-2">
+                {% for img in product.images.all %}
+                    <img src="{{ img.image.url }}" data-full-image="{{ img.image.url }}"
+                         class="product-thumb {% if forloop.first %}active{% endif %}" alt="{{ img.alt_text }}">
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Info -->
+        <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted small mb-1 text-uppercase fw-semibold">{{ product.brand.name|default:product.category.name }}</p>
+                    <h1 class="h2">{{ product.name }}</h1>
+                </div>
+                {% if user.is_authenticated %}
+                <button class="wishlist-toggle-btn position-static" data-url="{% url 'wishlist:wishlist_toggle' product.id %}" title="Add to wishlist">
+                    <i class="bi bi-heart"></i>
+                </button>
+                {% endif %}
+            </div>
+
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="rating-stars">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= product.average_rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}
+                    {% endfor %}
+                </span>
+                <span class="text-muted small">{{ product.average_rating }} ({{ product.review_count }} review{{ product.review_count|pluralize }})</span>
+                <span class="text-muted small">&middot; SKU: {{ product.sku }}</span>
+            </div>
+
+            <div class="d-flex align-items-baseline gap-3 mb-3">
+                <span class="price-current fs-2">${{ product.current_price|floatformat:2|intcomma }}</span>
+                {% if product.is_on_sale %}
+                    <span class="price-original fs-5">${{ product.price|floatformat:2|intcomma }}</span>
+                    <span class="badge-sale">Save {{ product.discount_percent }}%</span>
+                {% endif %}
+            </div>
+
+            {% if product.in_stock %}
+                {% if product.stock_quantity < 10 %}
+                    <span class="stock-pill low-stock mb-3"><i class="bi bi-exclamation-circle"></i> Only {{ product.stock_quantity }} left</span>
+                {% else %}
+                    <span class="stock-pill in-stock mb-3"><i class="bi bi-check-circle"></i> In Stock</span>
+                {% endif %}
+            {% else %}
+                <span class="stock-pill out-stock mb-3"><i class="bi bi-x-circle"></i> Out of Stock</span>
+            {% endif %}
+
+            <p class="text-muted mt-3">{{ product.short_description|default:product.description|truncatewords:35 }}</p>
+
+            {% if product.in_stock %}
+            <form action="{% url 'cart:cart_add' product.id %}" method="post" class="d-flex align-items-center gap-3 my-4">
+                {% csrf_token %}
+                <div class="quantity-selector" data-max="{{ product.stock_quantity }}">
+                    <button type="button" data-action="decrease" aria-label="Decrease quantity">−</button>
+                    <input type="number" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}" aria-label="Quantity">
+                    <button type="button" data-action="increase" aria-label="Increase quantity">+</button>
+                </div>
+                <button type="submit" class="btn btn-accent btn-lg flex-grow-1">
+                    <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                </button>
+            </form>
+            {% else %}
+            <div class="my-4">
+                <button class="btn btn-outline-secondary btn-lg" disabled>Out of Stock</button>
+            </div>
+            {% endif %}
+
+            <ul class="list-unstyled small text-muted">
+                <li class="mb-1"><i class="bi bi-truck me-2"></i>Free shipping on orders over $75</li>
+                <li class="mb-1"><i class="bi bi-arrow-repeat me-2"></i>30-day hassle-free returns</li>
+                <li><i class="bi bi-shield-check me-2"></i>Secure checkout</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Tabs: Description / Reviews -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <ul class="nav nav-tabs" id="productTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#desc-tab" type="button">Description</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#reviews-tab" type="button">Reviews ({{ product.review_count }})</button>
+                </li>
+            </ul>
+            <div class="tab-content border border-top-0 p-4 bg-white rounded-bottom">
+                <div class="tab-pane fade show active" id="desc-tab">
+                    <p style="white-space: pre-line;">{{ product.description }}</p>
+                </div>
+                <div class="tab-pane fade" id="reviews-tab">
+                    {% if user.is_authenticated %}
+                        <h6 class="mb-3">{% if user_review %}Update your review{% else %}Write a review{% endif %}</h6>
+                        <form method="post" action="{% url 'products:submit_review' product.slug %}" class="needs-validation mb-4" novalidate>
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label small">Rating</label>
+                                    {{ review_form.rating }}
+                                </div>
+                                <div class="col-md-9">
+                                    <label class="form-label small">Title</label>
+                                    {{ review_form.title }}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small">Comment</label>
+                                    {{ review_form.comment }}
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-accent mt-3">Submit Review</button>
+                        </form>
+                    {% else %}
+                        <p class="text-muted">Please <a href="{% url 'accounts:login' %}?next={{ request.path }}">log in</a> to write a review.</p>
+                    {% endif %}
+
+                    <hr>
+
+                    {% for review in reviews %}
+                        <div class="review-card">
+                            <div class="d-flex justify-content-between">
+                                <strong>{{ review.user.first_name|default:review.user.username }}</strong>
+                                <span class="text-muted small">{{ review.created_at|naturaltime }}</span>
+                            </div>
+                            <div class="rating-stars mb-1">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}
+                                {% endfor %}
+                            </div>
+                            {% if review.title %}<p class="fw-semibold mb-1">{{ review.title }}</p>{% endif %}
+                            <p class="mb-0 text-muted">{{ review.comment }}</p>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">No reviews yet. Be the first to share your thoughts!</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if related_products %}
+    <section class="mt-5">
+        <div class="section-heading"><h2>You May Also Like</h2></div>
+        <div class="row g-4">
+            {% for product in related_products %}
+                <div class="col-6 col-md-3">{% include "includes/product_card.html" %}</div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if recently_viewed_products %}
+    <section class="mt-5">
+        <div class="section-heading"><h2>Recently Viewed</h2></div>
+        <div class="row g-4">
+            {% for product in recently_viewed_products %}
+                <div class="col-6 col-md-3">{% include "includes/product_card.html" %}</div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
